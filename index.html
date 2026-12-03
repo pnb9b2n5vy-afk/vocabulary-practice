@@ -121,7 +121,7 @@
 <div class="wrap">
 <section id="home"><div id="v326manager" hidden style="padding:14px;border:1px solid #aaa;border-radius:12px;margin:12px 0"><button onclick="v326manage(false)">← 返回家庭首頁</button><h3>系統管理</h3><input id="c317email" type="email" placeholder="原家庭 Email" autocomplete="username"><input id="c317pw" type="password" placeholder="原密碼" autocomplete="current-password"><button onclick="c317login()">登入</button><button onclick="c317check()">檢查四人雲端紀錄</button><button onclick="c318preview()">比較新舊學習紀錄</button><button onclick="c317logout()">登出帳號</button><button onclick="c319sync(true)">立即同步</button><button onclick="c319backup()">備份本機資料</button><label><input type="checkbox" id="c319auto" onchange="c319toggle()">自動同步</label><p id="c319status" role="status">尚未啟用同步</p><p id="c317status" role="status">正在確認登入狀態…</p><div id="c317results"></div></div>
   <h1>📚 家庭英文學習</h1><p id="v326status" role="status">正在確認同步狀態…</p><button onclick="v326manage(true)">⚙️ 系統管理</button>
-  <div style="display:inline-block;margin:4px 0 10px;padding:7px 11px;border-radius:999px;background:#fff3cd;border:1px solid #f2d675;font-weight:700;font-size:14px">📌 版本：2026-12-03｜V3.28 正式版</div>
+  <div style="display:inline-block;margin:4px 0 10px;padding:7px 11px;border-radius:999px;background:#fff3cd;border:1px solid #f2d675;font-weight:700;font-size:14px">📌 版本：2026-12-03｜V3.31 正式版</div>
   <div class="small">先選自己的名字。四個人的單字進度各自保存。</div>
   
   <div class="family-grid">
@@ -197,7 +197,7 @@ setMode(&quot;learn&quot;);&lt;/script&gt;&lt;/html&gt;
 </section>
 
 <section id="spellingCoachPage" class="hidden">
-  <div class="topbar"><div><h2>✍️ 拼字練習</h2><div class="small">📌 版本：2026-12-03｜V3.28 正式版｜可直接 Key 單字，也可指定 1200 字題號範圍；不改寫既有學習紀錄。</div></div><button onclick="spellBack()">← 回到上一層</button></div>
+  <div class="topbar"><div><h2>✍️ 拼字練習</h2><div class="small">📌 版本：2026-12-03｜V3.31 正式版｜可直接 Key 單字，也可指定 1200 字題號範圍；不改寫既有學習紀錄。</div></div><button onclick="spellBack()">← 回到上一層</button></div>
 
   <div id="spellSourceLevel" class="spell-card">
     <div class="small" style="margin-bottom:8px">單字來源</div>
@@ -2019,7 +2019,7 @@ const V37LOG='v37-import-log', V37VOICE='v37-voice';
 const v37opts=()=>Object.entries(V34groups).concat(Object.keys(v3read(V3LIST,{})).map(k=>['list:'+k,k]));
 const v37select=()=>'<option value="all">全部教材</option>'+v37opts().map(([k,v])=>`<option value="${ve(k)}">${ve(v)}</option>`).join('');
 function v37panel(title,body){v3page(`<h2>${title}</h2>${body}`)}
-v3manage=function(){let d=v35data();v3page(`<h2>教材管理</h2><div class="notice">單字與片語 ${v33unique(v3rows()).length} 個｜閱讀文章 ${d.articles.length+v36samples.length} 篇</div>${[['匯入教材','v37importPage()','新增教材、查看匯入紀錄'],['教材庫','v37library()','分類、搜尋、預覽'],['自訂清單','v37lists()','建立專屬練習範圍'],['教材備份','v37backup()','匯出教材與清單']].map(([t,f,s])=>`<button class="personal-card" style="display:block;width:100%;margin:10px 0;text-align:left" onclick="${f}"><strong>${t}　〉</strong><span>${s}</span></button>`).join('')}<small>V3.28 正式版｜同步狀態請以首頁為準</small>`)};
+v3manage=function(){let d=v35data();v3page(`<h2>教材管理</h2><div class="notice">單字與片語 ${v33unique(v3rows()).length} 個｜閱讀文章 ${d.articles.length+v36samples.length} 篇</div>${[['匯入教材','v37importPage()','新增教材、查看匯入紀錄'],['教材庫','v37library()','分類、搜尋、預覽'],['自訂教材','v37lists()','匯入及管理專屬教材'],['教材備份','v37backup()','匯出教材與清單']].map(([t,f,s])=>`<button class="personal-card" style="display:block;width:100%;margin:10px 0;text-align:left" onclick="${f}"><strong>${t}　〉</strong><span>${s}</span></button>`).join('')}<small>V3.31 正式版｜同步狀態請以首頁為準</small>`)};
 function v37importPage(){v37panel('匯入教材',`<input id="v3file" type="file" accept=".json,application/json"><button onclick="v3import()">匯入</button><p id="v37importStatus" role="status"></p><details><summary>匯入格式說明</summary>支援原有 JSON 陣列及 family-english-materials/1 教材包。</details><h3>歷史匯入紀錄</h3><div id="v37log"></div><small>舊版未保存檔名及時間的匯入不補造紀錄，請至教材庫查看現有內容。</small>`);v37logs()}
 function v37logs(){ $('v37log').innerHTML=v3read(V37LOG,[]).slice().reverse().map(r=>`<details class="notice"><summary>${ve(r.file)}｜${ve(r.status)}</summary><p>${ve(r.date)}｜新增 ${r.add}｜重複 ${r.dup}｜失敗 ${r.fail}</p><p>${ve(r.note)}</p><p>${ve((r.names||[]).join('、'))}</p></details>`).join('')||'尚無新版匯入紀錄。'}
 v3import=async function(){let f=$('v3file').files[0];if(!f)return alert('請選擇檔案');let r={file:f.name,date:new Date().toLocaleString('zh-TW'),status:'成功',add:0,dup:0,fail:0,note:'',names:[]};try{let a=JSON.parse(await f.text());if(Array.isArray(a)){if(!a.every(x=>x&&typeof x.word==='string'&&x.word.trim()&&typeof x.meaning==='string'&&typeof x.sentence==='string'&&Object.hasOwn(V3sources,x.source)))throw Error('教材格式錯誤');let old=v3read(V3KEY,[]),seen=new Set(v328rawRows().map(v35rowKey));for(let x of a){let k=v35rowKey(x);if(seen.has(k)){r.dup++;continue}seen.add(k);old.push(x);r.names.push(x.word);r.add++}if(!confirm('新增 '+r.add+' 筆？'))return;v3save(V3KEY,old)}else{let old=v35data(),m=v35merge(a,old,v35baseRows());for(let k of Object.keys(m.counts)){r.add+=m.counts[k];r.dup+=a[k].length-m.counts[k];r.names.push(...m.out[k].slice(old[k].length).map(x=>x.word||x.title||x.id))}r.note=Object.entries(m.counts).map(([k,n])=>({items:'教材',examples:'例句',questions:'題目',articles:'文章'}[k])+': '+n).join('｜');if(!confirm('新增 '+r.add+' 筆？'))return;v3save(V35STORE,m.out)}}catch(e){r.status='失敗';r.fail=1;r.add=0;r.dup=0;r.names=[];r.note=e.message}let logs=v3read(V37LOG,[]);logs.push(r);try{v3save(V37LOG,logs)}catch(e){r.note+='；紀錄儲存失敗'}$('v37importStatus').textContent=r.status+'｜新增 '+r.add+'｜重複 '+r.dup+'｜'+r.note;v37logs()};
@@ -2454,4 +2454,57 @@ async function v328import(){if(v328importing)return;v328importing=true;const inp
 const v328importPage=v37importPage;
 v37importPage=function(){v328importPage();$('v37importStatus').insertAdjacentHTML('afterend','<div class="notice"><input id="v328file" type="file" accept=".json,application/json"><button onclick="v328import()">匯入教材修正檔</button></div>')};
 
+// V3.29 test: custom textbook navigation and reversible removal only.
+const V329HIDDEN='v329_hidden_textbook_rows';
+c319keys.push(V329HIDDEN);
+const v329rowsBefore=v3rows;
+const v329rowKey=x=>JSON.stringify([v35rowKey(x),x.textbook]);
+v3rows=function(){const hidden=v3read(V329HIDDEN,{});return v329rowsBefore().filter(x=>!x.textbook||!hidden[v329rowKey(x)])};
+const v329bookPath=k=>JSON.parse(decodeURIComponent(k.slice(9)));
+const v329books=()=>Object.keys(V34groups).filter(k=>k.startsWith('textbook:')&&v329bookPath(k).length===4);
+v37mountLessons=function(id,callback){
+ const select=$(id);if(!select)return;
+ if(select.nextElementSibling?.dataset.v330Mounted)return;
+ const options=[...select.options].filter(o=>o.value.startsWith('textbook:'));if(!options.length)return;
+ const original=select.value;options.forEach(o=>o.remove());
+ let custom=[...select.options].find(o=>o.value==='custom');if(!custom){custom=new Option('自訂教材','custom');select.append(custom)}else custom.textContent='自訂教材';
+ const box=document.createElement('details');box.className='notice v37tree';box.dataset.v330Mounted='1';box.hidden=true;box.innerHTML='<summary>自訂教材｜選擇課本及課次</summary><div></div>';select.after(box);const area=box.lastElementChild;
+ const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;area.append(b)};
+ function choose(k,label){select.querySelectorAll('[data-v329]').forEach(o=>o.remove());const o=new Option(label,k);o.dataset.v329='1';select.append(o);select.value=k;callback(k);box.open=false;}
+ function books(){area.replaceChildren();button('全部自訂新增',()=>{select.value='custom';callback('custom');box.open=false});for(const k of v329books())button(v329bookPath(k).join(' › '),()=>lessons(k));}
+ function lessons(k){area.replaceChildren();button('← 返回課本清單',books);const p=v329bookPath(k);button('全部課次',()=>choose(k,p[3]+'｜全部課次'));const checks=[];for(const l of v37lessonKeys().filter(l=>v329bookPath(l).slice(0,4).every((v,i)=>v===p[i]))){const name=v329bookPath(l)[4];const line=document.createElement('div');const c=document.createElement('input');c.type='checkbox';c.value=l;c.setAttribute('aria-label',name);checks.push(c);line.append(c);const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>choose(l,p[3]+'｜'+name);line.append(b);area.append(line)}button('套用勾選課次',()=>{const a=checks.filter(c=>c.checked).map(c=>c.value);if(a.length)choose(v37multiKey(a),p[3]+'｜已選 '+a.length+' 課');else alert('請至少選一課')});}
+ books();select.addEventListener('change',()=>{if(select.value==='custom'){box.hidden=false;box.open=true;books()}else if(!select.selectedOptions[0]?.dataset.v329){box.hidden=true;select.querySelectorAll('[data-v329]').forEach(o=>o.remove())}});
+ if(original.startsWith('textbook:'))choose(original,V34groups[original]||'自訂教材');
+};
+const v329manageBefore=v3manage;
+v3manage=function(){v329manageBefore()};
+function v329manage(){const hidden=v3read(V329HIDDEN,{}),rows=v329rowsBefore().filter(x=>x.textbook),groups=new Map();for(const x of rows){const p=v37bookPath(x);for(const n of [4,5]){const k=JSON.stringify(p.slice(0,n));if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)}}v37panel('自訂課本移除／還原','<p>只移除指定課本在教材庫及練習中的顯示，保留原始資料與學習紀錄，可還原。返回家庭首頁同步。</p><button onclick="v3manage()">← 返回教材管理</button><div id="v329groups"></div>');const root=$('v329groups');for(const [k,a] of groups){const p=JSON.parse(k),visible=a.filter(x=>!hidden[v329rowKey(x)]),removed=a.filter(x=>hidden[v329rowKey(x)]);const d=document.createElement('div');d.className='notice';d.textContent=p.join(' › ')+'｜使用中 '+visible.length+'／已移除 '+removed.length;for(const [label,list,val] of [['移除',visible,true],['還原',removed,false]]){if(!list.length)continue;const b=document.createElement('button');b.textContent=label;b.onclick=()=>v329change(p,list,val);d.append(b)}root.append(d)}}
+async function v329change(p,rows,hide){const auto=$('c319auto'),was=auto.checked;auto.checked=false;try{if(c319busy)throw Error('同步中，請稍後再試');if(!confirm((hide?'移除':'還原')+' '+p.join(' › ')+' 共 '+rows.length+' 筆？'))return;if(hide&&!confirm('確認只移除課本教材顯示，保留學習紀錄？'))return;const data=v3read(V329HIDDEN,{});for(const x of rows)data[v329rowKey(x)]=hide;v3save(V329HIDDEN,data);v37refreshBooks();v329manage()}catch(e){alert(e.message)}finally{auto.checked=was;if(was)c325request()}}
+
+
+// V3.30: navigation and custom material entry only.
+let v330back=null;
+const v330page=v3page;v3page=function(h){v330back=null;v330page(h)};
+const v330outer=v39outerBack;v39outerBack=function(){if(v330back)return v330back();return v330outer()};
+function v330panel(title,body,back){v37panel(title,body);v330back=back}
+function v330buttons(root,items){for(const [label,fn] of items){const b=document.createElement('button');b.type='button';b.style.cssText='display:block;width:100%;margin:8px 0;text-align:left';b.textContent=label;b.onclick=fn;root.append(b)}}
+function v330booksPage(back,choose){v37refreshBooks();v330panel('自訂教材｜課本清單','<div id="v330choices"></div>',back);v330buttons($('v330choices'),v329books().map(k=>[v329bookPath(k).join(' › '),()=>v330lessonsPage(k,back,choose)]));if(!v329books().length)$('v330choices').textContent='尚無使用中的課本教材。'}
+function v330lessonsPage(k,back,choose){const p=v329bookPath(k),again=()=>v330lessonsPage(k,back,choose);v330panel(p[3]+'｜課次','<div id="v330choices"></div>',()=>v330booksPage(back,choose));v330buttons($('v330choices'),[['全部課次',()=>choose(k,again)],...v37lessonKeys().filter(l=>v329bookPath(l).slice(0,4).every((v,i)=>v===p[i])).map(l=>[v329bookPath(l)[4],()=>choose(l,again)])])}
+function v330libContent(k,back){v330panel(ve(V34groups[k]||'教材內容'),'<select id="v37lib" hidden></select><input id="v37search" placeholder="搜尋英文或中文" oninput="v37browse()"><div id="v37contents"></div>',back);$('v37lib').append(new Option('',k));$('v37lib').value=k;v37browse()}
+v37library=function(){v37refreshBooks();v330panel('教材庫','<div id="v330choices"></div>',v3manage);const temp=document.createElement('select');temp.innerHTML=v37select();const items=[...temp.options].filter(o=>!o.value.startsWith('textbook:')&&o.value!=='custom').map(o=>[o.textContent,()=>v330libContent(o.value,v37library)]);items.push(['自訂教材',()=>v330booksPage(v37library,v330libContent)],['分級閱讀教材',()=>v330libContent('reading',v37library)]);v330buttons($('v330choices'),items)};
+v37lists=function(){v330panel('自訂教材','<div id="v330choices"></div>',v3manage);v330buttons($('v330choices'),[['＋ 匯入自訂教材',v330importPage],['我的自訂教材',()=>v330booksPage(v37lists,v330libContent)],['教材移除／還原',v329manage]])};
+function v330importPage(){v330panel('匯入自訂教材','<p>選擇含課本分類的 JSON 教材檔。</p><input id="v3file" type="file" accept=".json,application/json"><button onclick="v330import()">匯入</button><p id="v37importStatus" role="status"></p><div id="v37log"></div>',v37lists)}
+async function v330import(){try{const f=$('v3file').files[0];if(!f)return alert('請選擇檔案');const a=JSON.parse(await f.text());if(!Array.isArray(a)||!a.length||!a.every(x=>x.textbook&&v37bookPath(x).length===5))throw Error('請使用含完整課本分類的 JSON 陣列');await v3import()}catch(e){$('v37importStatus').textContent='匯入失敗：'+e.message}}
+const v330remove=v329manage;v329manage=function(){v330remove();v330back=v37lists;const b=[...$('v3body').querySelectorAll('button')].find(b=>b.textContent==='← 返回教材管理');if(b){b.textContent='← 返回自訂教材';b.onclick=v37lists}};
+// V3.31: spelling navigation only; preserve existing practice engine.
+const v331mount=v37mountLessons;
+let v331level='',v331book='',v331selected='';
+function v331clean(){const sel=$('v36spell');const seen=new Set();for(const o of [...sel.options]){const key=o.value==='elementary'?'1200':o.value;if(o.value.startsWith('textbook:')||o.value.startsWith('multi:')||seen.has(key))o.remove();else seen.add(key)}if(!seen.has('custom'))sel.append(new Option('自訂教材','custom'));for(const o of sel.options)if(o.value==='custom')o.textContent='自訂教材';}
+v37mountLessons=function(id,callback){if(id!=='v36spell')return v331mount(id,callback);const sel=$(id);if(!sel)return;v331clean();sel.onchange=()=>{if(sel.value==='custom')v331books();else{v331level='';v331selected='';callback(sel.value)}}};
+function v331view(title,items){spellHideLevels();let root=$('v331spellView');if(!root){root=document.createElement('div');root.id='v331spellView';root.className='spell-card';$('spellSourceLevel').after(root)}root.classList.remove('hidden');root.replaceChildren();const h=document.createElement('h3');h.textContent=title;root.append(h);v330buttons(root,items)}
+function v331books(){v331level='books';v331book='';v331view('選擇自訂教材',[['全部自訂新增',()=>v331choose('custom')],...v329books().map(k=>[v329bookPath(k).join(' › '),()=>v331lessons(k)])])}
+function v331lessons(k){v331level='lessons';v331book=k;const p=v329bookPath(k);v331view(p[3]+'｜選擇課次',[['全部課次',()=>v331choose(k)],...v37lessonKeys().filter(l=>v329bookPath(l).slice(0,4).every((v,i)=>v===p[i])).map(l=>[v329bookPath(l)[4],()=>v331choose(l)])])}
+function v331choose(k){$('v331spellView')?.classList.add('hidden');v331selected=k;const sel=$('v36spell');v331clean();if(k!=='custom'){const o=new Option(V34groups[k]||'自訂教材',k);o.hidden=true;o.dataset.v331Choice='1';sel.append(o)}sel.value=k;setSpellSource(k);v331level='settings';v39spellStage='setup';spellNavLevel='source';v39spellUI();}
+const v331back=spellBack;spellBack=function(){if(v331level==='lessons')return v331books();if(v331level==='books'){v331level='';v331selected='';$('v331spellView')?.classList.add('hidden');v331clean();return spellBackToSource()}if(v331level==='settings'&&v39spellStage==='setup'){v331clean();return v331book?v331lessons(v331book):v331books()}return v331back()};
+const v331open=openSpellingCoach;openSpellingCoach=function(){v331level='';v331book='';v331selected='';$('v331spellView')?.remove();v331open();v331clean();$('v36spell').value='1200';v39spellStage='source';spellNavLevel='source';v39spellUI()};
 </script></body></html>
