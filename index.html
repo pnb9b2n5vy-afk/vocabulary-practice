@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="zh-Hant">
-<head>
+<head><script>if(!(location.origin==='https://pnb9b2n5vy-afk.github.io'&&['/vocabulary-practice/','/vocabulary-practice/index.html'].includes(location.pathname))){document.open();document.write('<h1>R4 正式候選版：非正式網址，已停止執行</h1>');document.close();throw Error('Wrong origin');}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="家庭英文學習">
 <link rel="apple-touch-icon" href="./姊弟單字練習學習圖標.png?v=1">
 <link rel="icon" type="image/png" href="./姊弟單字練習學習圖標.png?v=1">
-<title>家庭英文學習｜V3.43</title>
+<title>家庭英文學習｜R4</title>
 <style>
 :root{--bg:#f7f7f5;--card:#fff;--text:#1f2937;--muted:#6b7280;--line:#d1d5db;--accent:#2563eb;--good:#15803d;--bad:#b91c1c;--soft:#eef4ff}
 *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
@@ -121,7 +121,7 @@
 <div class="wrap">
 <section id="home"><div id="v326manager" hidden style="padding:14px;border:1px solid #aaa;border-radius:12px;margin:12px 0"><button onclick="v326manage(false)">← 返回家庭首頁</button><h3>系統管理</h3><input id="c317email" type="email" placeholder="原家庭 Email" autocomplete="username"><input id="c317pw" type="password" placeholder="原密碼" autocomplete="current-password"><button onclick="c317login()">登入</button><button onclick="c317check()">檢查四人雲端紀錄</button><button onclick="c318preview()">比較新舊學習紀錄</button><button onclick="c317logout()">登出帳號</button><button onclick="c319sync(true,'learning')">同步學習紀錄</button><button onclick="c319sync(true,'materials')">同步教材</button><button onclick="c319sync(true,'all')">完整同步</button><button onclick="c319backup()">備份本機資料</button><label><input type="checkbox" id="c319auto" onchange="c319toggle()">學習紀錄自動同步</label><p id="c319status" role="status">尚未啟用同步</p><p id="c317status" role="status">正在確認登入狀態…</p><div id="c317results"></div></div>
   <h1>📚 家庭英文學習</h1><p id="v326status" role="status">正在確認同步狀態…</p><button onclick="v326manage(true)">⚙️ 系統管理</button>
-  <div style="display:inline-block;margin:4px 0 10px;padding:7px 11px;border-radius:999px;background:#fff3cd;border:1px solid #f2d675;font-weight:700;font-size:14px">📌 版本：2026-12-04｜V3.43｜正式版</div>
+  <div style="display:inline-block;margin:4px 0 10px;padding:7px 11px;border-radius:999px;background:#fff3cd;border:1px solid #f2d675;font-weight:700;font-size:14px">📌 版本：2026-12-07｜R4｜正式版</div>
   <div class="small">先選自己的名字。四個人的單字進度各自保存。</div>
   
   <div class="family-grid">
@@ -199,7 +199,7 @@ setMode(&quot;learn&quot;);&lt;/script&gt;&lt;/html&gt;
 </section>
 
 <section id="spellingCoachPage" class="hidden">
-  <div class="topbar"><div><h2>✍️ 拼字練習</h2><div class="small">📌 版本：2026-12-04｜V3.43｜正式版｜可直接 Key 單字，也可指定 1200 字題號範圍；不改寫既有學習紀錄。</div></div><button onclick="spellBack()">← 回到上一層</button></div>
+  <div class="topbar"><div><h2>✍️ 拼字練習</h2><div class="small">📌 版本：2026-12-07｜R4｜正式版｜可直接 Key 單字，也可指定 1200 字題號範圍；不改寫既有學習紀錄。</div></div><button onclick="spellBack()">← 回到上一層</button></div>
 
   <div id="spellSourceLevel" class="spell-card">
     <div class="small" style="margin-bottom:8px">單字來源</div>
@@ -1359,7 +1359,10 @@ function recordMemoryAttempt(word,isCorrect,override=null){
     // 當場重做錯題只算練習，不會把 weak 直接升級。
     if(!x.nextReviewAt)x.nextReviewAt=addDaysKey(now,2);
   }
-  db[k]=x;p.memoryDB=db;saveProfile(u,p)
+  if(ctx==='memory')r4stampReview(x);
+  r4record(x,ctx==='memory'?(isCorrect?'memoryCorrect':'memoryWrong'):(isCorrect?'practiceCorrect':'practiceWrong'));
+  db[k]=x;p.memoryDB=db;saveProfile(u,p);
+  const saved=loadProfile(u).memoryDB?.[k];if(!c322equal(saved?.r4attempts,x.r4attempts)||r4fields.some(f=>(saved?.[f]??0)!==(x[f]??0)))throw Error('作答紀錄本機回讀失敗，請保留資料並停止同步');
 }
 const _updateStatsV1=updateStats;updateStats=function(word,isCorrect){
   _updateStatsV1(word,isCorrect);
@@ -1934,7 +1937,7 @@ function v34nextAhead(){let d=v34day(),t=d.ahead.at(-1);if(t&&!v34complete(t))re
 function openTodayTasks(){let d=v34day(),t=v34current(d);v3page(`<h2>今日任務</h2><p>${localDateKey()}｜${v34complete(d.today)?'今日單字已完成':'請先學習再測驗'}</p><div class="today-actions"><button class="${d.view==='today'?'primary':''}" onclick="v34switch('today')">今日單字</button><button ${v34complete(d.today)?'':'disabled'} class="${d.view==='ahead'?'primary':''}" onclick="v34switch('ahead')" hidden>超前學習${v34complete(d.today)?'':' 🔒'}</button></div><p>${d.view==='ahead'?'超前第 '+d.ahead.length+' 組｜':''}${t.items.filter(i=>i.kind==='new').length} 個新學習＋${t.items.filter(i=>i.kind==='review').length} 個複習</p>${t.notes.map(n=>'<p>'+ve(n)+'</p>').join('')}${t.items.map(i=>v334dailyCard(i.x,i.kind)).join('')}<button class="primary" onclick="v34taskQuiz()">${v34complete(t)?'查看測驗結果':t.questions?'繼續測驗':'開始單句測驗'}（${t.items.length} 題）</button>${d.view==='ahead'&&v34complete(t)?'<span>額外練習請至單字庫。</span>':''}${t.c.magazine?'<button onclick="v33mag()">大家說英語每日任務</button>':''}${t.c.article?'<button onclick="v3article()">英文閱讀練習</button>':''}`)}
 function v34question(x,pool){let w=x.word.trim(),re=new RegExp('(^|[^a-z])('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?=$|[^a-z])','i'),m=String(x.sentence||'').match(re);let candidates=v33unique(pool.filter(y=>vk(y.word)!==vk(w)&&y.meaning!==x.meaning&&v33phrase(y)===v33phrase(x)));let same=candidates.filter(y=>x.pos&&x.pos===y.pos),opts=v33unique([...shuffle(same),...shuffle(candidates),...shuffle(v3rows().filter(y=>vk(y.word)!==vk(w)&&y.meaning!==x.meaning&&v33phrase(y)===v33phrase(x)))]).slice(0,3).map(y=>y.word);if(opts.length<3)throw Error('選項不足：'+w);if(m){return {x,cloze:x.sentence.replace(re,(_,a)=>a+'______'),hint:x.meaning||'',options:shuffle([w,...opts])}}return {x,cloze:x.meaning?'請選出符合中文意思的英文：'+x.meaning:'請選出例句中的學習項目：'+(x.sentence||w),hint:'',fallback:true,options:shuffle([w,...opts])}}
 function v34questions(t){if(!t.questions)t.questions=shuffle(t.items.map(i=>v34question(i.x,v34pool(t.c))));return t}
-function v34mark(x,ok){let prev=v34db()[vk(x.word)];window.dailyQuizContext=null;recordMemoryAttempt(x.word,ok,{source:x.source==='magazine'?'ltie':'1200',sourceDate:x.date,sentence:x.sentence,meaning:x.meaning});let p=loadProfile(activeUser),m=p.memoryDB[vk(x.word)],now=localDateKey();m.v34sources=[...new Set([...(m.v34sources||[]),x.source])];if(!ok){m.state='weak';m.v34streak=0;m.v34lastDate=now;m.nextReviewAt=addDaysKey(now,1)}else if(m.v34lastDate!==now){m.v34streak=(m.v34streak||0)+1;m.v34lastDate=now;m.state=m.v34streak>=3||prev?.state==='familiar'?'familiar':'learning';m.nextReviewAt=addDaysKey(now,[1,3,7,14,30][Math.min(m.v34streak-1,4)])}else if(m.state==='weak'){m.state='learning'}saveProfile(activeUser,p)}
+function v34mark(x,ok){let prev=v34db()[vk(x.word)];window.dailyQuizContext=null;recordMemoryAttempt(x.word,ok,{source:x.source==='magazine'?'ltie':'1200',sourceDate:x.date,sentence:x.sentence,meaning:x.meaning});let p=loadProfile(activeUser),m=p.memoryDB[vk(x.word)],now=localDateKey();m.v34sources=[...new Set([...(m.v34sources||[]),x.source])];if(!ok){m.state='weak';m.v34streak=0;m.v34lastDate=now;m.nextReviewAt=addDaysKey(now,1)}else if(m.v34lastDate!==now){m.v34streak=(m.v34streak||0)+1;m.v34lastDate=now;m.state=m.v34streak>=3||prev?.state==='familiar'?'familiar':'learning';m.nextReviewAt=addDaysKey(now,[1,3,7,14,30][Math.min(m.v34streak-1,4)])}else if(m.state==='weak'){m.state='learning'}r4stampReview(m);saveProfile(activeUser,p)}
 let v34free=null;function v34quizView(t,kind){let done=v34complete(t);v3page(`<h2>${kind==='free'?'自由練習':'單句測驗'}</h2><p>已答 ${Object.keys(t.answers).length}／${t.questions.length}；答對 ${Object.values(t.answers).filter(Boolean).length}</p>${t.questions.map((q,j)=>`<div class="notice">${j+1}. ${ve(q.cloze)}${q.hint?`<p>中文提示：${ve(q.hint)}</p>`:''}<p>${q.options.map((o,k)=>`<button ${Object.hasOwn(t.answers,j)?'disabled':''} onclick="v34answer('${kind}',${j},${k})">${ve(o)}</button>`).join(' ')}</p>${Object.hasOwn(t.answers,j)?`<p>${t.answers[j]?'✅ 正確':'❌ 正解：'+ve(q.answer||q.x.word)}</p>${q.translation?'<p>'+ve(q.translation)+'</p>':''}${v34card(q.x)}`:''}</div>`).join('')}${done?'<h3>本輪完成</h3>':''}<button onclick="${kind==='free'?'v3practice()':'openTodayTasks()'}">返回${kind==='free'?'單字練習':'今日任務'}</button>`)}
 function v34taskQuiz(){let d=v34day(),t=v34current(d);try{v34questions(t);v34saveDay(d);v34quizView(t,'task')}catch(e){alert(e.message)}}
 function v34answer(kind,j,k){let d=kind==='task'?v34day():null,t=d?v34current(d):v34free,q=t.questions[j];if(Object.hasOwn(t.answers,j))return;let ok=vk(q.options[k])===vk(q.x.word);v34mark(q.x,ok);t.answers[j]=ok;if(d)v34saveDay(d);v34quizView(t,kind)}
@@ -2022,7 +2025,7 @@ const V37LOG='v37-import-log', V37VOICE='v37-voice';
 const v37opts=()=>Object.entries(V34groups).concat(Object.keys(v3read(V3LIST,{})).map(k=>['list:'+k,k]));
 const v37select=()=>'<option value="all">全部教材</option>'+v37opts().map(([k,v])=>`<option value="${ve(k)}">${ve(v)}</option>`).join('');
 function v37panel(title,body){v3page(`<h2>${title}</h2>${body}`)}
-v3manage=function(){let d=v35data();v3page(`<h2>教材管理</h2><div class="notice">單字與片語 ${v33unique(v3rows()).length} 個｜閱讀文章 ${d.articles.length+v36samples.length} 篇</div>${[['匯入教材','v37importPage()','新增教材、查看匯入紀錄'],['教材庫','v37library()','分類、搜尋、預覽'],['自訂教材','v37lists()','匯入及管理專屬教材'],['教材備份','v37backup()','匯出教材與清單']].map(([t,f,s])=>`<button class="personal-card" style="display:block;width:100%;margin:10px 0;text-align:left" onclick="${f}"><strong>${t}　〉</strong><span>${s}</span></button>`).join('')}<small>V3.43｜正式版｜同步狀態請以首頁為準</small>`)};
+v3manage=function(){let d=v35data();v3page(`<h2>教材管理</h2><div class="notice">單字與片語 ${v33unique(v3rows()).length} 個｜閱讀文章 ${d.articles.length+v36samples.length} 篇</div>${[['匯入教材','v37importPage()','新增教材、查看匯入紀錄'],['教材庫','v37library()','分類、搜尋、預覽'],['自訂教材','v37lists()','匯入及管理專屬教材'],['教材備份','v37backup()','匯出教材與清單']].map(([t,f,s])=>`<button class="personal-card" style="display:block;width:100%;margin:10px 0;text-align:left" onclick="${f}"><strong>${t}　〉</strong><span>${s}</span></button>`).join('')}<small>R4｜正式版｜同步狀態請以首頁為準</small>`)};
 function v37importPage(){v37panel('匯入教材',`<input id="v3file" type="file" accept=".json,application/json"><button onclick="v3import()">匯入</button><p id="v37importStatus" role="status"></p><details><summary>匯入格式說明</summary>支援原有 JSON 陣列及 family-english-materials/1 教材包。</details><h3>歷史匯入紀錄</h3><div id="v37log"></div><small>舊版未保存檔名及時間的匯入不補造紀錄，請至教材庫查看現有內容。</small>`);v37logs()}
 function v37logs(){ $('v37log').innerHTML=v3read(V37LOG,[]).slice().reverse().map(r=>`<details class="notice"><summary>${ve(r.file)}｜${ve(r.status)}</summary><p>${ve(r.date)}｜新增 ${r.add}｜重複 ${r.dup}｜失敗 ${r.fail}</p><p>${ve(r.note)}</p><p>${ve((r.names||[]).join('、'))}</p></details>`).join('')||'尚無新版匯入紀錄。'}
 v3import=async function(){let f=$('v3file').files[0];if(!f)return alert('請選擇檔案');let r={file:f.name,date:new Date().toLocaleString('zh-TW'),status:'成功',add:0,dup:0,fail:0,note:'',names:[]};try{let a=JSON.parse(await f.text());if(Array.isArray(a)){if(!a.every(x=>x&&typeof x.word==='string'&&x.word.trim()&&typeof x.meaning==='string'&&typeof x.sentence==='string'&&Object.hasOwn(V3sources,x.source)))throw Error('教材格式錯誤');let old=v3read(V3KEY,[]),seen=new Set(v328rawRows().map(v35rowKey));for(let x of a){let k=v35rowKey(x);if(seen.has(k)){r.dup++;continue}seen.add(k);old.push(x);r.names.push(x.word);r.add++}if(!confirm('新增 '+r.add+' 筆？'))return;await v3save(V3KEY,old)}else{let old=v35data(),m=v35merge(a,old,v35baseRows());for(let k of Object.keys(m.counts)){r.add+=m.counts[k];r.dup+=a[k].length-m.counts[k];r.names.push(...m.out[k].slice(old[k].length).map(x=>x.word||x.title||x.id))}r.note=Object.entries(m.counts).map(([k,n])=>({items:'教材',examples:'例句',questions:'題目',articles:'文章'}[k])+': '+n).join('｜');if(!confirm('新增 '+r.add+' 筆？'))return;await v3save(V35STORE,m.out)}}catch(e){r.status='失敗';r.fail=1;r.add=0;r.dup=0;r.names=[];r.note=e.message}let logs=v3read(V37LOG,[]);logs.push(r);try{await v3save(V37LOG,logs)}catch(e){r.note+='；紀錄儲存失敗'}$('v37importStatus').textContent=r.status+'｜新增 '+r.add+'｜重複 '+r.dup+'｜'+r.note;v37logs()};
@@ -2287,11 +2290,13 @@ const VOCAB_SUPABASE_PUBLISHABLE_KEY='sb_publishable_ch5RhqTFVcCIhDrlSZd1MQ_cpl5
 const c317client=window.supabase?.createClient(VOCAB_SUPABASE_URL,VOCAB_SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'vocab-v317-test-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 function c317msg(t){document.getElementById('c317status').textContent=t}
 async function c317login(){try{if(!c317client)throw Error('Supabase 載入失敗');c317msg('登入中…');const {error}=await c317client.auth.signInWithPassword({email:document.getElementById('c317email').value.trim(),password:document.getElementById('c317pw').value});document.getElementById('c317pw').value='';if(error)throw error;await c317check()}catch(e){c317msg('登入失敗：'+e.message)}}
-async function c317check(){const out=document.getElementById('c317results');out.replaceChildren();try{if(!c317client)throw Error('Supabase 載入失敗');const {data,error}=await c317client.auth.getUser();if(error)throw error;const owner=data.user.id;c317msg('已登入，唯讀檢查中…');const r=await c317client.from('learners').select('id,name').eq('owner_id',owner);if(r.error)throw r.error;for(const u of Object.keys(PROFILE_DEFAULTS)){const row=document.createElement('p');out.append(row);const l=r.data.find(x=>x.name===u);if(!l){row.textContent=PROFILE_DEFAULTS[u].label+'：未找到雲端人物';continue}const q=await c317client.from('practice_records').select('created_at,user_answer').eq('owner_id',owner).eq('learner_id',l.id).eq('source','vocabLocalStorage').eq('question_key',profileKey(u)).order('created_at',{ascending:false}).limit(1);if(q.error){row.textContent=PROFILE_DEFAULTS[u].label+'：'+q.error.message;continue}let valid=false;try{valid=!!JSON.parse(q.data[0]?.user_answer)}catch{}row.textContent=PROFILE_DEFAULTS[u].label+'：'+(valid?'找到學習紀錄，最新 '+new Date(q.data[0].created_at).toLocaleString('zh-TW'):'未找到可讀學習快照')}c317msg('唯讀檢查完成。尚未匯入或寫入任何學習紀錄。')}catch(e){c317msg('檢查失敗：'+e.message)}}
+// R3: read the same authoritative slots as synchronization; legacy only if slot absent.
+async function r3readLearning(owner){const keys=Object.keys(PROFILE_DEFAULTS).map(profileKey);const q=await c317client.from('vocab_v319_sync').select('slot,payload,revision').eq('owner_id',owner).in('slot',keys);if(q.error)throw q.error;const rows=new Map(q.data.map(x=>[x.slot,x]));let learners=null;const result=[];for(const u of Object.keys(PROFILE_DEFAULTS)){const k=profileKey(u);if(rows.has(k)){const r=rows.get(k);if(!c319obj(r.payload))throw Error('新版雲端快照無效：'+u);result.push({u,k,payload:r.payload,source:'新版雲端',revision:r.revision});continue}if(!learners){const l=await c317client.from('learners').select('id,name').eq('owner_id',owner);if(l.error)throw l.error;learners=l.data}const l=learners.find(x=>x.name===u);let r=null;if(l){const q=await c317client.from('practice_records').select('created_at,user_answer').eq('owner_id',owner).eq('learner_id',l.id).eq('source','vocabLocalStorage').eq('question_key',k).order('created_at',{ascending:false}).limit(1);if(q.error)throw q.error;r=q.data[0]}const payload=r?JSON.parse(r.user_answer):null;if(r&&!c319obj(payload))throw Error('舊版雲端快照無效：'+u);result.push({u,k,payload,source:'舊版雲端',created:r?.created_at})}return result}
+async function c317check(){const out=document.getElementById('c317results');out.replaceChildren();try{if(!c317client)throw Error('Supabase 載入失敗');const {data,error}=await c317client.auth.getUser();if(error||!data.user)throw error||Error('請先登入');c317msg('已登入，唯讀檢查中…');for(const r of await r3readLearning(data.user.id)){const row=document.createElement('p');out.append(row);row.textContent=PROFILE_DEFAULTS[r.u].label+'：'+(r.payload?'找到學習紀錄（'+r.source+(r.revision!=null?'，修訂 '+r.revision:r.created?'，最新 '+new Date(r.created).toLocaleString('zh-TW'):'')+'）':'未找到可讀學習快照')}c317msg('唯讀檢查完成。尚未匯入或寫入任何學習紀錄。')}catch(e){c317msg('檢查失敗：'+e.message)}}
 async function c317logout(){if(c317client)await c317client.auth.signOut({scope:'local'});document.getElementById('c317results').replaceChildren();c317msg('已登出帳號。')}
 
 async function c318restore(){try{if(!c317client)throw Error('Supabase 載入失敗');const {data,error}=await c317client.auth.getSession();if(error)throw error;if(!data.session){c317msg('尚未登入，請使用原家庭帳號登入。');return;}await c317check()}catch(e){c317msg('登入恢復失敗：'+e.message)}}
-async function c318preview(){const out=document.getElementById('c317results');out.replaceChildren();try{const {data,error}=await c317client.auth.getUser();if(error)throw error;const owner=data.user.id;const r=await c317client.from('learners').select('id,name').eq('owner_id',owner);if(r.error)throw r.error;for(const u of Object.keys(PROFILE_DEFAULTS)){const row=document.createElement('p');out.append(row);const l=r.data.find(x=>x.name===u);if(!l){row.textContent=PROFILE_DEFAULTS[u].label+'：未找到人物';continue}const q=await c317client.from('practice_records').select('created_at,user_answer').eq('owner_id',owner).eq('learner_id',l.id).eq('source','vocabLocalStorage').eq('question_key',profileKey(u)).order('created_at',{ascending:false}).limit(1);if(q.error){row.textContent=PROFILE_DEFAULTS[u].label+'：'+q.error.message;continue}try{const remote=JSON.parse(q.data[0]?.user_answer||'null');const local=JSON.parse(isolatedStorage.getItem(profileKey(u))||'{}');if(!remote||typeof remote!=='object'||Array.isArray(remote))throw Error('無有效快照');const count=(p,k)=>Object.keys(p[k]||{}).length;row.textContent=PROFILE_DEFAULTS[u].label+'：已學項目（雲端 '+count(remote,'learned')+'／本機 '+count(local,'learned')+'），每日紀錄（雲端 '+count(remote,'daily')+'／本機 '+count(local,'daily')+'），練習紀錄（雲端 '+count(remote,'practiceLog')+'／本機 '+count(local,'practiceLog')+'）'}catch(e){row.textContent=PROFILE_DEFAULTS[u].label+'：無法比較：'+e.message}}c317msg('比較完成 '+new Date().toLocaleString('zh-TW')+'；未合併或寫入紀錄。')}catch(e){c317msg('比較失敗：'+e.message)}}
+async function c318preview(){const out=document.getElementById('c317results');out.replaceChildren();try{const {data,error}=await c317client.auth.getUser();if(error||!data.user)throw error||Error('請先登入');for(const r of await r3readLearning(data.user.id)){const row=document.createElement('p');out.append(row);const local=c319raw(r.k)||{};const count=(p,k)=>Object.keys(p[k]||{}).length;const remote=r.payload;row.textContent=PROFILE_DEFAULTS[r.u].label+'：'+(!remote?'無雲端快照': '已學項目（雲端 '+count(remote,'learned')+'／本機 '+count(local,'learned')+'），每日紀錄（雲端 '+new Set([...Object.keys(remote.daily||{}),...Object.keys(remote.v34days||{})]).size+'／本機 '+new Set([...Object.keys(local.daily||{}),...Object.keys(local.v34days||{})]).size+'），練習紀錄（雲端 '+count(remote,'practiceLog')+'／本機 '+count(local,'practiceLog')+'），記憶單字（雲端 '+count(remote,'memoryDB')+'／本機 '+count(local,'memoryDB')+'）；'+r.source+'；雲端 '+r4eventSummary(remote)+'／本機 '+r4eventSummary(local)+'；完整內容'+(c322equal(remote,local)?'一致':'有差異'))}c317msg('比較完成 '+new Date().toLocaleString('zh-TW')+'；未合併或寫入紀錄。')}catch(e){c317msg('比較失敗：'+e.message)}}
 
 
 // V3.16: shared local supplements and nested material management.
@@ -2336,50 +2341,116 @@ const c319write=(k,v)=>k==='v312_range_progress'?localStorage.setItem(k,JSON.str
 const c319eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const c319obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 // Three-way merge; conflicting scalar edits stop rather than silently overwrite.
-function c319merge(a,b,base,path,conflicts){if(c319eq(a,b))return a;
-if(/^familyLearning_v1_[^/]+\/v3settings$/.test(path)&&c319obj(a)&&c319obj(b)){if(c322equal(a,base))return b;if(c322equal(b,base))return a;return Number(a.syncEditedAt||0)>Number(b.syncEditedAt||0)?a:b;}
+// R4 candidate: immutable attempt IDs; legacy counters are conservative maxima.
+function r4eventSummary(p){const n={practiceCorrect:0,practiceWrong:0,memoryCorrect:0,memoryWrong:0};for(const x of Object.values(p?.memoryDB||{}))for(const f of Object.values(x?.r4attempts||{}))if(Object.hasOwn(n,f))n[f]++;return '作答事件：對 '+(n.practiceCorrect+n.memoryCorrect)+'／錯 '+(n.practiceWrong+n.memoryWrong)}
+function r4stampReview(x){x.r4ReviewStamp=Math.max(Date.now(),Number(x.r4ReviewStamp||0)+1);}
+const r4fields=['practiceCorrect','practiceWrong','memoryCorrect','memoryWrong'];
+function r4record(x,f){
+ const events=x.r4attempts||{}; const baseline=x.r4baseline||Object.fromEntries(r4fields.map(k=>[k,(x[k]||0)-(k===f?1:0)]));
+ const id=crypto.randomUUID(); x.r4baseline=baseline; x.r4attempts={...events,[id]:f};
+}
+function r4counts(a,b){
+ const events={};const baseline={};
+ for(const x of [a,b]){for(const [id,f] of Object.entries(x.r4attempts||{})){if(!/^[0-9a-f-]{36}$/i.test(id)||!r4fields.includes(f)||(events[id]&&events[id]!==f))throw Error('R4 attempt conflict');events[id]=f;}}
+ const out={};for(const f of r4fields){baseline[f]=Math.max(...[a,b].map(x=>{const n=x.r4baseline?.[f]??x[f]??0;if(!Number.isSafeInteger(n)||n<0)throw Error('R4 invalid count');return n}));out[f]=baseline[f]+Object.values(events).filter(v=>v===f).length;}
+ return {...out,r4baseline:baseline,r4attempts:Object.fromEntries(Object.entries(events).sort())};
+}
+// Verify every identifiable attempt and cumulative counter before allowing a learning slot to be written.
+function r4auditProfile(k,a,b,out,conflicts){
+ if(!k.startsWith('familyLearning_v1_'))return;
+ const dbs=[a?.memoryDB||{},b?.memoryDB||{}],dest=out?.memoryDB||{};
+ for(const word of new Set([...Object.keys(dbs[0]),...Object.keys(dbs[1]),...Object.keys(dest)])){
+  const sources=dbs.map(db=>db[word]).filter(Boolean),target=dest[word],path=k+'/memoryDB/'+word;
+  if(!target){conflicts.push(path+'/missing');continue}
+  for(const x of [...sources,target]){
+   if(!x.r4attempts&&!x.r4baseline)continue;
+   if(!c319obj(x.r4attempts)||!c319obj(x.r4baseline)){conflicts.push(path+'/event-format');continue}
+   const es=Object.entries(x.r4attempts);
+   if(es.some(([id,f])=>!/^[0-9a-f-]{36}$/i.test(id)||!r4fields.includes(f)))conflicts.push(path+'/event-format');
+   for(const f of r4fields){const n=x.r4baseline[f]??0;if(!Number.isSafeInteger(n)||n<0||(x[f]??0)!==n+es.filter(([,v])=>v===f).length)conflicts.push(path+'/'+f+'/counter-mismatch')}
+  }
+  for(const x of sources){
+   for(const [id,f] of Object.entries(x.r4attempts||{}))if(target.r4attempts?.[id]!==f)conflicts.push(path+'/event-missing/'+id);
+   for(const f of r4fields)if((target[f]??0)<(x[f]??0))conflicts.push(path+'/'+f+'/counter-decrease');
+  }
+ }
+}
+function r4canonical(x){return JSON.stringify(x,(_,v)=>c319obj(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v)}
+function r4union(xs){return [...new Map(xs.map(x=>[r4canonical(x),x])).entries()].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(x=>x[1])}
+function r4pick(xs,rank){return xs.slice().sort((a,b)=>{const aa=rank(a),bb=rank(b);for(let i=0;i<aa.length;i++){if(aa[i]!==bb[i])return aa[i]<bb[i]?-1:1}return r4canonical(a)<r4canonical(b)?-1:r4canonical(a)>r4canonical(b)?1:0}).pop()}
+function r4variants(a,b,key,rank){const strip=x=>Object.fromEntries(Object.entries(x).filter(([k])=>k!==key));const all=r4union([strip(a),strip(b),...(a[key]||[]),...(b[key]||[])]);const winner=r4pick(all,rank);return {...winner,[key]:all.filter(x=>!c322equal(x,winner))}}
+function r4taskMerge(a,b){
+ const key='syncTaskVariants',strip=d=>Object.fromEntries(Object.entries(d).filter(([k])=>k!==key));
+ const score=d=>[ [d.today,...(d.ahead||[])].reduce((n,t)=>n+Object.keys(t?.answers||{}).length,0), Number(d.syncEditedAt||0)];
+ const signature=d=>r4canonical([d.today?.questions,d.today?.items,d.ahead]);
+ function project(raw){
+  const groups=new Map();
+  for(const d of raw){const sig=d.today?.questions?signature(d):r4canonical(d);if(!groups.has(sig))groups.set(sig,[]);groups.get(sig).push(d)}
+  const merged=[...groups.values()].map(ds=>{
+   const best=r4pick(ds,score);if(!best.today?.questions)return best;
+   const answers={};
+   // Same question set: preserve every answered index. Latest actual snapshot wins only for contradictory answers.
+   const ordered=ds.slice().sort((x,y)=>Number(x.syncEditedAt||0)-Number(y.syncEditedAt||0)||(r4canonical(x)<r4canonical(y)?-1:r4canonical(x)>r4canonical(y)?1:0));
+   for(const d of ordered)Object.assign(answers,d.today.answers||{});
+   return {...best,today:{...best.today,answers},syncEditedAt:Math.max(...ds.map(d=>Number(d.syncEditedAt||0)))};
+  });
+  return r4pick(merged,score);
+ }
+ function originals(d){const current=strip(d),history=r4union((d[key]||[]).map(strip));return history.length&&c322equal(project(history),current)?history:[...history,current]}
+ const raw=r4union([...originals(a),...originals(b)]),winner=project(raw);
+ return {...winner,[key]:raw};
+}
+function c319merge(a,b,base,path,conflicts){if(c322equal(a,b))return a;
+// Question usage timestamps are monotonic metadata; two devices may use the same question.
+if(/^familyLearning_v1_[^/]+\/v35questionHistory\/[^/]+$/.test(path)&&Number.isSafeInteger(a)&&Number.isSafeInteger(b)&&a>=0&&b>=0)return Math.max(a,b);
+if(/^familyLearning_v1_[^/]+\/v3settings$/.test(path)&&c319obj(a)&&c319obj(b)){if(c322equal(a,base))return b;if(c322equal(b,base))return a;return r4pick([a,b],x=>[Number(x.syncEditedAt||0)]);}
+// Sync-only: these fields represent the latest completed lesson/review date.
+if(/^familyLearning_v1_[^/]+\/(lastLtieDate|memoryDB\/[^/]+\/v34lastDate)$/.test(path)){
+ const valid=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+ if(valid(a)&&valid(b))return a>=b?a:b;
+ if(valid(a)&&(b==null||b===''))return a;
+ if(valid(b)&&(a==null||a===''))return b;
+}
+if(/^familyLearning_v1_[^/]+\/v313ranges\/[^/]+$/.test(path)&&c319obj(a)&&c319obj(b)&&Array.isArray(a.history)&&Array.isArray(b.history)){
+ const history=r4union([...a.history,...b.history]).sort((x,y)=>Number(y.time||0)-Number(x.time||0)|| (r4canonical(x)<r4canonical(y)?-1:1));return {...r4pick([a,b],x=>[Number(x.history[0]?.time||0)]),last:history[0]?.range||a.last,history};}
 // Preserve task snapshots as a unit: question indexes must never be merged across different tasks.
 if(/^familyLearning_v1_[^/]+\/v34days\/[^/]+$/.test(path)&&c319obj(a)&&c319obj(b)){
- if(c322equal(a,base))return b;if(c322equal(b,base))return a;
- if(c322equal(a.today?.questions,b.today?.questions)&&a.today?.questions&&c322equal(a.today?.items,b.today?.items)&&c322equal(a.ahead,b.ahead)){let answers={...a.today.answers};for(let [k,v] of Object.entries(b.today.answers||{})){if(Object.hasOwn(answers,k)&&answers[k]!==v){conflicts.push(path+'/answers/'+k);return a}answers[k]=v}return {...b,today:{...b.today,answers},syncEditedAt:Math.max(a.syncEditedAt||0,b.syncEditedAt||0)};}
- const score=d=>[d.today,...(d.ahead||[])].reduce((n,t)=>n+Object.keys(t?.answers||{}).length,0);
- const stamp=d=>Number(d.syncEditedAt||0);
- const winner=score(a)!==score(b)?(score(a)>score(b)?a:b):stamp(a)!==stamp(b)?(stamp(a)>stamp(b)?a:b):b;
- const other=winner===a?b:a;
- const strip=d=>Object.fromEntries(Object.entries(d).filter(([k])=>k!=='syncTaskVariants'));
- return {...winner,syncTaskVariants:[...new Map([...(a.syncTaskVariants||[]),...(b.syncTaskVariants||[]),strip(other)].map(x=>[JSON.stringify(x),x])).values()]};
+ return r4taskMerge(a,b);
 }
 
 // Merge review state as a coherent record, not independent scalar maxima.
 if(/^familyLearning_v1_[^/]+\/memoryDB\/[^/]+$/.test(path)&&c319obj(a)&&c319obj(b)){
- const fields=['memoryStreak','reviewStage','nextReviewAt','state','weakRecovery','lastMemoryTestAt','lastMemoryCorrectAt'];
+ const fields=['memoryStreak','reviewStage','nextReviewAt','state','weakRecovery','lastMemoryTestAt','lastMemoryCorrectAt','r4ReviewStamp','v34streak','v34lastDate'];
  const stamp=x=>String(x.lastMemoryTestAt||'');
- const winner=stamp(a)>stamp(b)?a:stamp(b)>stamp(a)?b:((a.state==='weak')!==(b.state==='weak')?(a.state==='weak'?a:b):((a.reviewStage||0)<=(b.reviewStage||0)?a:b));
+ const state=x=>Object.fromEntries(fields.filter(k=>x[k]!==undefined).map(k=>[k,x[k]]));
+ const states=r4union([state(a),state(b),...(a.r4ReviewVariants||[]),...(b.r4ReviewVariants||[])]);
+ const winner=r4pick(states,x=>[Number(x.r4ReviewStamp||0),stamp(x),Number(x.state==='weak'),-Number(x.reviewStage||0),-Number(x.v34streak||0),Number(Number.isSafeInteger(x.v34streak)&&typeof x.v34lastDate==='string')]);
+ // Recover a missing daily-review pair only from an actual snapshot at the same review timestamp.
+ const dailyPair=Number.isSafeInteger(winner.v34streak)&&typeof winner.v34lastDate==='string'?winner:r4pick(states.filter(x=>Number(x.r4ReviewStamp||0)===Number(winner.r4ReviewStamp||0)&&x.state===winner.state&&x.nextReviewAt===winner.nextReviewAt&&Number.isSafeInteger(x.v34streak)&&typeof x.v34lastDate==='string'),x=>[-x.v34streak]);
  const out=Object.create(null);
- for(const k of new Set([...Object.keys(a),...Object.keys(b)])){
- if(['__proto__','constructor','prototype'].includes(k))continue;
- if(fields.includes(k)){const v=winner[k]??(winner===a?b[k]:a[k]);if(v!==undefined)out[k]=v;continue;}
- if(k==='sentence'||k==='meaning'){const newer=String(a.lastPracticedAt||'')>=String(b.lastPracticedAt||'')?a:b;out[k]=newer[k]||(newer===a?b[k]:a[k])||'';continue;}
+ for(const k of new Set([...Object.keys(a),...Object.keys(b),...(dailyPair?['v34streak','v34lastDate']:[])])){
+ if(['__proto__','constructor','prototype','r4baseline','r4attempts','r4ReviewVariants'].includes(k)||r4fields.includes(k))continue;
+ 
+ if(fields.includes(k)){const v=(k==='v34streak'||k==='v34lastDate')?(dailyPair||winner)[k]:winner[k];if(v!==undefined)out[k]=v;continue;}
+ if(k==='sentence'||k==='meaning'){const variants=r4union([a[k],b[k],...(a[k==='sentence'?'syncSentenceVariants':'syncMeaningVariants']||[]),...(b[k==='sentence'?'syncSentenceVariants':'syncMeaningVariants']||[])].filter(x=>typeof x==='string'&&x));out[k]=variants[0]||'';continue;}
  if(k==='syncSentenceVariants'||k==='syncMeaningVariants')continue;
  const v=c319merge(a[k],b[k],base?.[k],path+'/'+k,conflicts);if(v!==undefined)out[k]=v;
  }
  for(const [k,field] of [['syncSentenceVariants','sentence'],['syncMeaningVariants','meaning']]){const variants=[...new Set([...(Array.isArray(a[k])?a[k]:[]),...(Array.isArray(b[k])?b[k]:[]),a[field],b[field]].filter(x=>typeof x==='string'&&x))];if(variants.length>1)out[k]=variants.sort();}
- return out;
+ if(states.length>1)out.r4ReviewVariants=states; return Object.assign(out,r4counts(a,b));
 }
 if(/^familyLearning_v1_[^/]+\/daily\/[^/]+$/.test(path)&&c319obj(a)&&c319obj(b)&&a.ltieDate&&b.ltieDate&&a.ltieDate!==b.ltieDate){
  const valid=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x));
  if(valid(a.ltieDate)&&valid(b.ltieDate)){
   // Keep the entire alternative daily record; never transfer completion flags to a different lesson.
   const score=x=>Number(!!x.tasks?.reading)+2*Number(!!x.tasks?.ltieQuiz);
-  const winner=score(a)>score(b)?a:score(b)>score(a)?b:(a.ltieDate<=b.ltieDate?a:b);
-  const other=winner===a?b:a;
-  const strip=x=>Object.fromEntries(Object.entries(x).filter(([k])=>k!=='syncDailyVariants'));
-  const variants=[...new Map([...(a.syncDailyVariants||[]),...(b.syncDailyVariants||[]),strip(other)].map(x=>[JSON.stringify(x),x])).values()];
-  return {...winner,syncDailyVariants:variants};
+  return r4variants(a,b,'syncDailyVariants',x=>[score(x),x.ltieDate]);
  }
 }
+// Completion is monotonic only for the same assigned lesson (different lessons handled above).
+if(/^familyLearning_v1_[^/]+\/daily\/[^/]+$/.test(path)&&c319obj(a)&&c319obj(b)&&a.ltieDate&&a.ltieDate===b.ltieDate&&typeof a.tasks?.ltieQuiz==='boolean'&&typeof b.tasks?.ltieQuiz==='boolean'&&a.tasks.ltieQuiz!==b.tasks.ltieQuiz){const done=a.tasks.ltieQuiz?a:b;const normalize=x=>{const y={...x,tasks:{...x.tasks,ltieQuiz:true}};for(const k of ['ltieQuizTotal','ltieQuizScore','ltieQuizWrong']){if(done[k]!==undefined)y[k]=done[k];}return y;};return c319merge(normalize(a),normalize(b),base,path,conflicts);}
 if(/^familyLearning_v1_[^/]+\/daily\/[^/]+\/ltieDate$/.test(path)&&(!a||!b))return a||b;
-if(c319eq(a,base))return b;if(c319eq(b,base))return a;if(a==null)return b;if(b==null)return a;if(Array.isArray(a)&&Array.isArray(b)){let m=new Map();for(let x of [...a,...b])m.set(JSON.stringify(x),x);return [...m.values()]}if(c319obj(a)&&c319obj(b)){let out=Object.create(null);for(let k of new Set([...Object.keys(a),...Object.keys(b)])){if(['__proto__','constructor','prototype'].includes(k))continue;let v=c319merge(a[k],b[k],base?.[k],path+'/'+k,conflicts);if(v!==undefined)out[k]=v}return out}let f=path.split('/').pop();let profile=path.startsWith('familyLearning_v1_');let memory=profile&&path.includes('/memoryDB/');
+if(path.startsWith("familyLearning_v1_")){if(a==null)return b;if(b==null)return a;}if(c319eq(a,base))return b;if(c319eq(b,base))return a;if(a==null)return b;if(b==null)return a;if(Array.isArray(a)&&Array.isArray(b)){let m=new Map();for(const arr of [a,b]){let counts=new Map();for(const x of arr){let k=r4canonical(x);counts.set(k,(counts.get(k)||0)+1);if(!m.has(k)||m.get(k).n<counts.get(k))m.set(k,{x,n:counts.get(k)})}}return [...m.entries()].sort((a,b)=>a[0]<b[0]?-1:1).flatMap(([k,v])=>Array(v.n).fill(v.x))}if(c319obj(a)&&c319obj(b)){let out=Object.create(null);for(let k of new Set([...Object.keys(a),...Object.keys(b)])){if(['__proto__','constructor','prototype'].includes(k))continue;let v=c319merge(a[k],b[k],base?.[k],path+'/'+k,conflicts);if(v!==undefined)out[k]=v}return out}let f=path.split('/').pop();let profile=path.startsWith('familyLearning_v1_');let memory=profile&&path.includes('/memoryDB/');
 if(profile){
  const date=x=>typeof x==='string'&&/^\d{4}-\d{2}(?:-\d{2}(?:T.*)?)?$/.test(x)&&Number.isFinite(Date.parse(x));
  if((memory&&['firstLearnedAt','firstMemoryCorrectAt','lastPracticedAt','lastMemoryTestAt','lastMemoryCorrectAt'].includes(f))||['ltieIssueMonth','ltieScheduleLastDate'].includes(f)||path.includes('/learned/')||path.includes('/ltieDone/')){
@@ -2392,9 +2463,12 @@ if(profile){
 }conflicts.push(path);return a}
 function c322equal(a,b){const norm=x=>Array.isArray(x)?x.map(norm):c319obj(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,norm(x[k])])):x;return JSON.stringify(norm(a))===JSON.stringify(norm(b))}
 const v323saveDay=v34saveDay;v34saveDay=function(d){d.syncEditedAt=Date.now();return v323saveDay(d)};
-const c324db=new Promise((resolve,reject)=>{let r=indexedDB.open('vocab-sync-cache',1);r.onupgradeneeded=()=>r.result.createObjectStore('snapshots');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
-async function c324store(k,v){let db=await c324db;return new Promise((resolve,reject)=>{let tx=db.transaction('snapshots','readwrite');tx.objectStore('snapshots').put(v,k);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
-async function c324read(k){let db=await c324db;return new Promise((resolve,reject)=>{let r=db.transaction('snapshots').objectStore('snapshots').get(k);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+// Sync cache: reopen a closed IndexedDB connection instead of retaining a dead promise.
+let c324connection=null;
+function c324open(){if(!c324connection){const pending=new Promise((resolve,reject)=>{const r=indexedDB.open('vocab-sync-cache',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('snapshots'))r.result.createObjectStore('snapshots')};r.onsuccess=()=>{const db=r.result;const invalidate=()=>{if(c324connection===pending)c324connection=null};db.onclose=invalidate;db.onversionchange=()=>{invalidate();db.close()};resolve(db)};r.onerror=()=>reject(r.error)});c324connection=pending;pending.catch(()=>{if(c324connection===pending)c324connection=null})}return c324connection}
+async function c324transaction(mode){for(let i=0;i<2;i++){const pending=c324open(),db=await pending;try{return db.transaction('snapshots',mode)}catch(e){if(e.name!=='InvalidStateError'||i)throw e;if(c324connection===pending)c324connection=null;db.close()}}}
+async function c324store(k,v){const tx=await c324transaction('readwrite');return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('同步快照儲存取消'));tx.objectStore('snapshots').put(v,k)})}
+async function c324read(k){const tx=await c324transaction('readonly');return new Promise((resolve,reject)=>{const r=tx.objectStore('snapshots').get(k);let value;r.onsuccess=()=>{value=r.result};tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('同步快照讀取取消'))})}
 
 // V3.43 R2: durable material storage, preserving existing synchronous reads.
 const v343prefix='integrated_v35a_test_20261129_';
@@ -2403,8 +2477,8 @@ const v343cache=new Map();
 const v343key=k=>k===V37PHONSTORE?'v343-kk-durable-v1':'v343-material-v1:'+k;
 function v343validate(raw){if(raw===null)return;const x=JSON.parse(raw);if(!x||typeof x!=='object')throw Error('教材資料格式異常，保留原資料');}
 async function v343cas(k,expected,next){
- const db=await c324db,key=v343key(k);
- await new Promise((resolve,reject)=>{const tx=db.transaction('snapshots','readwrite'),st=tx.objectStore('snapshots'),r=st.get(key);let problem;
+ const key=v343key(k),tx=await c324transaction('readwrite');
+ await new Promise((resolve,reject)=>{const st=tx.objectStore('snapshots'),r=st.get(key);let problem;
  r.onsuccess=()=>{if((r.result??null)!==expected){problem=Error('另一頁面已更新教材，請重新開啟網頁：'+k);tx.abort();return}st.put(next,key)};
  tx.oncomplete=resolve;tx.onabort=()=>reject(problem||tx.error||Error('教材儲存取消'));tx.onerror=()=>reject(tx.error||Error('教材儲存失敗'));
  });
@@ -2469,7 +2543,7 @@ function c325safe(){return !window.activeUser || !$('dashboard').classList.conta
 let c325pending=null,c325ready=false;
 function c325request(){if(v343quota||!c325ready||!$('c319auto').checked||c325pending!==null)return;c325pending=setTimeout(async()=>{c325pending=null;if(!navigator.onLine||!c325safe()||c319busy){v326status();return}await c319sync();v326status();if(!v343quota&&!document.hidden&&$('c319auto').checked&&!$('c319status').textContent.startsWith('同步完成')){c325pending=setTimeout(()=>{c325pending=null;c325request()},5000)}},600)}
 async function v339batch(owner,plans){
-  if(plans.length<2||plans.some(p=>!p.r||!c319eq(p.r.payload,p.val)))return null;
+  if(plans.length<2||plans.some(p=>!p.r||!c322equal(p.r.payload,p.val)))return null;
   try{const keys=plans.map(p=>p.k),q=await c317client.from('vocab_v319_sync').select('slot,payload,revision').eq('owner_id',owner).in('slot',keys);
     if(q.error||!Array.isArray(q.data)||q.data.length!==keys.length)return null;
     const rows=new Map(q.data.map(x=>[x.slot,x]));
@@ -2477,7 +2551,7 @@ async function v339batch(owner,plans){
     return rows;
   }catch(e){return null}
 }
-async function c319sync(manual=false,scope=manual?'all':'learning'){try{await v343phonReady}catch(e){c319note('教材初始化失敗：'+e.message);return}if(c319busy||(!manual&&!$('c319auto').checked))return;if(!navigator.onLine){c319note('離線：資料留在本機，連線後再同步');return}if(!c325safe()){if(manual)c319note('請返回首頁再同步，避免練習中途改變資料');return}c319busy=true;const flight=v340flight={ok:false,owner:null,expected:null,report:null};let d=v338run(),completed=false,stage='登入';try{let {data,error}=await c317client.auth.getUser();if(error||!data.user)throw Error('請先登入');d.mark("登入驗證");let owner=data.user.id;let bound=localStorage.getItem('v319-owner');if(bound&&bound!==owner)throw Error('本機已綁定另一家庭，停止同步');if(!bound&&!manual){c319note('首次同步請先手動確認家庭資料');return}if(!bound&&!confirm('首次同步：確認本機教材及學習紀錄屬於此家庭？請先備份。'))return;if(!bound)scope='all';stage='家庭綁定';localStorage.setItem('v319-owner',owner);stage='同步快照';let metaKey='v319-base-'+owner,base=await c324migrate(metaKey)||{};await c324migrate('v323-prewrite-'+owner);d.mark("本機同步快照");let download=await v342download(owner,base,manual,scope);d.mark("下載雲端資料");let remote=new Map(download.rows.map(x=>[x.slot,x]));let revisions=new Map(v342cache?.owner===owner?v342cache.revisions:[]);let learners={data:[]};if(download.keys.some(k=>k.startsWith('familyLearning_v1_')&&!remote.has(k))){learners=await c317client.from('learners').select('id,name').eq('owner_id',owner);if(learners.error)throw learners.error;}d.mark("讀取家庭人物");let plans=[],conflicts=[];for(let k of download.keys){let local=c319raw(k),r=remote.get(k),old=base[k];let val=c319merge(local,r?.payload,old,k,conflicts);if(!r&&k.startsWith('familyLearning_v1_')){let u=Object.keys(PROFILE_DEFAULTS).find(u=>profileKey(u)===k),l=learners.data.find(x=>x.name===u);if(l){let t=await c317client.from('practice_records').select('user_answer').eq('owner_id',owner).eq('learner_id',l.id).eq('source','vocabLocalStorage').eq('question_key',k).order('created_at',{ascending:false}).limit(1);if(t.error)throw t.error;if(t.data.length){let legacy=JSON.parse(t.data[0].user_answer);if(!c319obj(legacy))throw Error('舊版紀錄格式不符');val=c319merge(local,legacy,undefined,k,conflicts)}}}if(val!=null)plans.push({k,local,r,val})}d.mark("本機讀取與合併比對");if(conflicts.length)throw Error('仍有 '+conflicts.length+' 項未能安全合併，本次未寫入：'+conflicts.slice(0,12).join('、'));if(manual&&!confirm('合併預覽：共 '+plans.length+' 組資料，無未解衝突。\n'+plans.filter(p=>p.k.startsWith('familyLearning_v1_')).map(p=>p.k.split('_').pop()+'：已學 '+Object.keys(p.val.learned||{}).length+'、記憶單字 '+Object.keys(p.val.memoryDB||{}).length).join('\n')+'\n確認寫入新版雲端及本機？')){c319note('已取消，未寫入');return;}if(!c325safe())return;stage='同步前備份';if(plans.some(p=>!c322equal(p.local,p.val)||!c322equal(p.r?.payload,p.val)))await c324store((download.keys.length===c319keys.length?'v324-prewrite-':'v342-prewrite-')+owner,plans.map(p=>({slot:p.k,local:p.local,remote:p.r?.payload??null})));d.mark("預寫備份與比對");let batch=null;if(!manual&&c325safe()&&plans.every(p=>c319eq(c319raw(p.k),p.local))){let bt=performance.now();batch=await v339batch(owner,plans);d.add(batch?"雲端批次回讀下載":"批次檢查／備援準備",performance.now()-bt);d.reset()}for(let {k,local,r,val} of plans){stage=k;let t=performance.now();if(!c325safe())throw Error('已進入練習，返回首頁後再同步');if(!c319eq(c319raw(k),local))throw Error('同步期間本機有變動，請重試');if(!r||!c319eq(r.payload,val)){let query=r?c317client.from('vocab_v319_sync').update({payload:val,revision:r.revision+1}).eq('owner_id',owner).eq('slot',k).eq('revision',r.revision):c317client.from('vocab_v319_sync').insert({owner_id:owner,slot:k,payload:val,revision:1});let res=await query.select('revision');if(res.error)throw res.error;if(res.data.length!==1)throw Error('另一裝置已更新，請重試')}d.add("逐組檢查及必要寫入",performance.now()-t);t=performance.now();const verify=batch?{data:batch.get(k),error:null}:await c317client.from('vocab_v319_sync').select('payload,revision').eq('owner_id',owner).eq('slot',k).single();d.add("雲端逐組回讀下載",performance.now()-t);t=performance.now();if(verify.error)throw verify.error;if(!c322equal(verify.data.payload,val))throw Error('雲端回讀驗證不一致：'+k);revisions.set(k,verify.data.revision);if(!c319eq(c319raw(k),local))throw Error('本機有新變動，請重試');if(!c325safe())throw Error('已進入練習，返回首頁後再同步');if(!c322equal(local,val)){stage=k+'（本機寫入）';await v343write(k,val);}if(!c322equal(c319raw(k),val))throw Error('本機回讀驗證不一致：'+k);if(!c322equal(base[k],val)){stage=k+'（同步快照）';base[k]=val;await c324store(metaKey,base)}d.add("逐組本機驗證及快照",performance.now()-t);d.reset()}if(scope!=='learning'||!v343quota)v343quota=false;c319note('同步完成（'+({learning:'學習紀錄',materials:'教材',all:'完整資料'}[scope])+'；雲端及本機回讀驗證通過）：'+new Date().toLocaleString('zh-TW')+'\n'+c319keys.filter(k=>k.startsWith('familyLearning_v1_')).map(k=>({k,val:c319raw(k)})).filter(p=>p.val).map(p=>p.k.split('_').pop()+'：已學 '+Object.keys(p.val.learned||{}).length+'，每日 '+Object.keys(p.val.daily||{}).length+'，練習 '+Object.keys(p.val.practiceLog||{}).length).join('\n'));completed=true;v342cache={owner,revisions};if(!manual){flight.owner=owner;flight.expected=new Map(c319keys.map(k=>[k,c319raw(k)]));flight.ok=true}}catch(e){v342cache=null;flight.ok=false;if(e.name==='QuotaExceededError')v343quota=true;c319note('同步未完成（已完成的項目保留）：'+(e.name==='QuotaExceededError'?'本機儲存容量不足：'+stage+'；已暫停自動重試，勿清除資料。':e.message))}finally{if(!completed)v342cache=null;d.finish();flight.report=v338last;c319busy=false;v326status();if(window.activeUser&&c325safe())renderPersonalHome()}}
+async function c319sync(manual=false,scope=manual?'all':'learning'){try{await v343phonReady}catch(e){c319note('教材初始化失敗：'+e.message);return}if(c319busy||(!manual&&!$('c319auto').checked))return;if(!navigator.onLine){c319note('離線：資料留在本機，連線後再同步');return}if(!c325safe()){if(manual)c319note('請返回首頁再同步，避免練習中途改變資料');return}c319busy=true;const flight=v340flight={ok:false,owner:null,expected:null,report:null};let d=v338run(),completed=false,stage='登入';try{let {data,error}=await c317client.auth.getUser();if(error||!data.user)throw Error('請先登入');d.mark("登入驗證");let owner=data.user.id;let bound=localStorage.getItem('v319-owner');if(bound&&bound!==owner)throw Error('本機已綁定另一家庭，停止同步');if(!bound&&!manual){c319note('首次同步請先手動確認家庭資料');return}if(!bound&&!confirm('首次同步：確認本機教材及學習紀錄屬於此家庭？請先備份。'))return;if(!bound)scope='all';stage='家庭綁定';localStorage.setItem('v319-owner',owner);stage='同步快照';let metaKey='v319-base-'+owner,base=await c324migrate(metaKey)||{};await c324migrate('v323-prewrite-'+owner);d.mark("本機同步快照");let download=await v342download(owner,base,manual,scope);d.mark("下載雲端資料");let remote=new Map(download.rows.map(x=>[x.slot,x]));let revisions=new Map(v342cache?.owner===owner?v342cache.revisions:[]);let learners={data:[]};if(download.keys.some(k=>k.startsWith('familyLearning_v1_')&&!remote.has(k))){learners=await c317client.from('learners').select('id,name').eq('owner_id',owner);if(learners.error)throw learners.error;}d.mark("讀取家庭人物");let plans=[],conflicts=[];for(let k of download.keys){let local=c319raw(k),r=remote.get(k),old=base[k];let val=c319merge(local,r?.payload,old,k,conflicts);if(!r&&k.startsWith('familyLearning_v1_')){let u=Object.keys(PROFILE_DEFAULTS).find(u=>profileKey(u)===k),l=learners.data.find(x=>x.name===u);if(l){let t=await c317client.from('practice_records').select('user_answer').eq('owner_id',owner).eq('learner_id',l.id).eq('source','vocabLocalStorage').eq('question_key',k).order('created_at',{ascending:false}).limit(1);if(t.error)throw t.error;if(t.data.length){let legacy=JSON.parse(t.data[0].user_answer);if(!c319obj(legacy))throw Error('舊版紀錄格式不符');val=c319merge(local,legacy,undefined,k,conflicts);r4auditProfile(k,local,legacy,val,conflicts)}}}r4auditProfile(k,local,r?.payload,val,conflicts);if(val!=null)plans.push({k,local,r,val})}d.mark("本機讀取與合併比對");let deferred=[];if(!manual&&scope==='learning'&&conflicts.length){deferred=conflicts.slice();const blocked=new Set(conflicts.map(x=>x.split('/')[0]));plans=plans.filter(p=>!blocked.has(p.k));conflicts=[];}if(conflicts.length)throw Error('仍有 '+conflicts.length+' 項未能安全合併，本次未寫入：'+conflicts.slice(0,12).join('、'));if(manual&&!confirm('合併預覽：共 '+plans.length+' 組資料，無未解衝突。\n'+plans.filter(p=>p.k.startsWith('familyLearning_v1_')).map(p=>p.k.split('_').pop()+'：已學 '+Object.keys(p.val.learned||{}).length+'、記憶單字 '+Object.keys(p.val.memoryDB||{}).length).join('\n')+'\n確認寫入新版雲端及本機？')){c319note('已取消，未寫入');return;}if(!c325safe())return;stage='同步前備份';if(plans.some(p=>!c322equal(p.local,p.val)||!c322equal(p.r?.payload,p.val)))await c324store((download.keys.length===c319keys.length?'v324-prewrite-':'v342-prewrite-')+owner,plans.map(p=>({slot:p.k,local:p.local,remote:p.r?.payload??null})));d.mark("預寫備份與比對");let batch=null;if(!manual&&c325safe()&&plans.every(p=>c322equal(c319raw(p.k),p.local))){let bt=performance.now();batch=await v339batch(owner,plans);d.add(batch?"雲端批次回讀下載":"批次檢查／備援準備",performance.now()-bt);d.reset()}for(let {k,local,r,val} of plans){stage=k;let t=performance.now();if(!c325safe())throw Error('已進入練習，返回首頁後再同步');if(!c322equal(c319raw(k),local))throw Error('同步期間本機有變動，請重試');if(!r||!c322equal(r.payload,val)){let query=r?c317client.from('vocab_v319_sync').update({payload:val,revision:r.revision+1}).eq('owner_id',owner).eq('slot',k).eq('revision',r.revision):c317client.from('vocab_v319_sync').insert({owner_id:owner,slot:k,payload:val,revision:1});let res=await query.select('revision');if(res.error)throw res.error;if(res.data.length!==1)throw Error('另一裝置已更新，請重試')}d.add("逐組檢查及必要寫入",performance.now()-t);t=performance.now();const verify=batch?{data:batch.get(k),error:null}:await c317client.from('vocab_v319_sync').select('payload,revision').eq('owner_id',owner).eq('slot',k).single();d.add("雲端逐組回讀下載",performance.now()-t);t=performance.now();if(verify.error)throw verify.error;if(!c322equal(verify.data.payload,val))throw Error('雲端回讀驗證不一致：'+k);revisions.set(k,verify.data.revision);if(!c322equal(c319raw(k),local))throw Error('本機有新變動，請重試');if(!c325safe())throw Error('已進入練習，返回首頁後再同步');if(!c322equal(local,val)){stage=k+'（本機寫入）';await v343write(k,val);}if(!c322equal(c319raw(k),val))throw Error('本機回讀驗證不一致：'+k);if(!c322equal(base[k],val)){stage=k+'（同步快照）';base[k]=val;await c324store(metaKey,base)}d.add("逐組本機驗證及快照",performance.now()-t);d.reset()}if(deferred.length)throw Error('其他人物已獨立處理；以下衝突保留未寫入：'+deferred.slice(0,12).join('、'));if(scope!=='learning'||!v343quota)v343quota=false;c319note('同步完成（'+({learning:'學習紀錄',materials:'教材',all:'完整資料'}[scope])+'；雲端及本機回讀驗證通過）：'+new Date().toLocaleString('zh-TW')+'\n'+c319keys.filter(k=>k.startsWith('familyLearning_v1_')).map(k=>({k,val:c319raw(k)})).filter(p=>p.val).map(p=>p.k.split('_').pop()+'：已學 '+Object.keys(p.val.learned||{}).length+'，每日 '+new Set([...Object.keys(p.val.daily||{}),...Object.keys(p.val.v34days||{})]).size+'，練習 '+Object.keys(p.val.practiceLog||{}).length+'，'+r4eventSummary(p.val)).join('\n'));completed=true;v342cache={owner,revisions};if(!manual){flight.owner=owner;flight.expected=new Map(c319keys.map(k=>[k,c319raw(k)]));flight.ok=true}}catch(e){v342cache=null;flight.ok=false;if(e.name==='QuotaExceededError')v343quota=true;c319note('同步未完成（已完成的項目保留）：'+(e.name==='QuotaExceededError'?'本機儲存容量不足：'+stage+'；已暫停自動重試，勿清除資料。':e.message))}finally{if(!completed)v342cache=null;d.finish();flight.report=v338last;c319busy=false;v326status();if(window.activeUser&&c325safe())renderPersonalHome()}}
 $('c319auto').checked=localStorage.getItem('v319-auto')!=='0';
 let v338last=null;
 function v338run(){let start=performance.now(),last=start,rows={};return {add(k,n){rows[k]=(rows[k]||0)+n},mark(k){let now=performance.now();this.add(k,now-last);last=now},reset(){last=performance.now()},finish(){this.mark('其他同步耗時');v338last={rows,total:performance.now()-start}}}}
