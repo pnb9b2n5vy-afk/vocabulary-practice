@@ -948,7 +948,7 @@ function migrateLtieReadFromLegacy(p){
     }
   });
   Object.values(p.daily||{}).forEach(day=>{
-    if(day?.ltieDate&&day?.tasks?.ltieQuiz&&!p.ltieQuizHistory[day.ltieDate]){
+    if(day?.ltieDate&&day?.tasks?.ltieQuiz&&Number.isFinite(day.ltieQuizTotal)&&day.ltieQuizTotal>0&&Number.isFinite(day.ltieQuizScore)&&!p.ltieQuizHistory[day.ltieDate]){
       p.ltieQuizHistory[day.ltieDate]={completedOn:day.date||'',completedAt:(day.date?day.date+'T12:00:00':''),score:Number.isFinite(day.ltieQuizScore)?day.ltieQuizScore:null,total:Number.isFinite(day.ltieQuizTotal)?day.ltieQuizTotal:null,wrongCount:Array.isArray(day.ltieQuizWrong)?day.ltieQuizWrong.length:null};changed=true;
     }
   });
@@ -1046,45 +1046,49 @@ function ensureToday(u){
   const p=loadProfile(u),k=localDateKey();if(p.daily[k])return p.daily[k]; const st=p.settings;
   const rev=pickReviewWords(u,p,st.reviewCount,k),revSet=new Set(rev.map(wordText));
   let news=pickNewWords(u,p,st.newCount,k).filter(it=>!revSet.has(wordText(it)));while(news.length<st.newCount){const extra=pickNewWords(u,p,st.newCount+5,k+'x').filter(it=>!revSet.has(wordText(it))&&!news.some(n=>wordText(n)===wordText(it)));if(!extra.length)break;news.push(extra[0])}
+  const prior=latestLtieAssignment(p,k);
+  if(prior){p.ltieIssueMonth=prior.slice(0,7);p.ltieScheduleLastDate=prior;}
   const lt=nextLtieDay(p,u);
   if(lt?.date)p.ltieScheduleLastDate=lt.date;
   p.daily[k]={date:k,words:[...news.map(it=>({w:wordText(it),type:'new'})),...rev.map(it=>({w:wordText(it),type:'review'}))],tasks:{wordsSeen:false,quiz:false,reading:!lt,ltieQuiz:!lt,wrongRedo:false,cool:false},quizScore:null,quizTotal:0,todayWrong:[],ltieDate:lt?.date||null,aheadUsed:0};saveProfile(u,p);return p.daily[k]
 }
 function itemMapForUser(u){return new Map(datasetForUser(u).map(it=>[wordText(it),it]))}
+function latestLtieAssignment(p,k){
+  const keys=Object.keys(p.daily||{}).filter(d=>d<k&&p.daily[d]?.ltieDate).sort();
+  return keys.length?p.daily[keys[keys.length-1]].ltieDate:null;
+}
+function ltieDailyQuizEvidence(t){
+  return !!(t?.tasks?.ltieQuiz&&Number.isFinite(t.ltieQuizTotal)&&t.ltieQuizTotal>0&&Number.isFinite(t.ltieQuizScore)&&t.ltieQuizScore>=0&&t.ltieQuizScore<=t.ltieQuizTotal);
+}
 function reconcileTodayFromHistory(p,t){
   if(!p||!t||!t.ltieDate)return false;
-  const done=!!((p.ltieDone||{})[t.ltieDate] || (p.ltieQuizHistory||{})[t.ltieDate]);
-  if(done){
-    t.tasks=t.tasks||{};
-    t.tasks.ltieQuiz=true;
-    return true;
-  }
-  return false;
+  const done=ltieDailyQuizEvidence(t)||p.ltieDone?.[t.ltieDate]===t.date||p.ltieQuizHistory?.[t.ltieDate]?.completedOn===t.date;
+  t.tasks=t.tasks||{};t.tasks.ltieQuiz=!!done;return !!done;
 }
 function getToday(u){
-  const p=loadProfile(u),k=localDateKey();
-  const t=p.daily[k]||ensureToday(u);
+  const k=localDateKey();let p=loadProfile(u);
+  if(!p.daily[k]){ensureToday(u);p=loadProfile(u);}
+  const t=p.daily[k];
   if(!t.tasks)t.tasks={wordsSeen:false,quiz:false,reading:false,ltieQuiz:false,wrongRedo:false,cool:false};
-  // 先用「這一課的完成歷史」修正今天狀態，再做任何排課判斷。
-  reconcileTodayFromHistory(p,t);
   // 正式版欄位相容：超前學習與今日單字分開保存，不混入 t.words。
   if(!t.aheadWords)t.aheadWords=[];
   if(!t.aheadTasks)t.aheadTasks={quiz:false,wrongRedo:false,completedCounted:false};
   if(typeof t.aheadTasks.completedCounted!=='boolean')t.aheadTasks.completedCounted=!!(t.aheadTasks.quiz&&t.aheadTasks.wrongRedo&&t.aheadUsed);
   if(!Array.isArray(t.aheadWrong))t.aheadWrong=[];
   if(typeof t.aheadUsed!=='number')t.aheadUsed=0;
-  const priorKeys=Object.keys(p.daily||{}).filter(d=>d<k&&p.daily[d]?.ltieDate).sort();
-  const priorDate=priorKeys.length?p.daily[priorKeys[priorKeys.length-1]].ltieDate:null;
-  if(!p.ltieScheduleLastDate&&priorDate)p.ltieScheduleLastDate=priorDate;
-  if(t.ltieDate&&priorDate&&t.ltieDate===priorDate&&!t.tasks.ltieQuiz){
-    p.ltieIssueMonth=priorDate.slice(0,7);p.ltieScheduleLastDate=priorDate;
-    const lt=nextLtieDay(p,u);t.ltieDate=lt?.date||null;t.tasks.reading=!lt;t.tasks.ltieQuiz=!lt;
-    if(lt?.date)p.ltieScheduleLastDate=lt.date;
-  }else if(t.ltieDate){
-    p.ltieIssueMonth=t.ltieDate.slice(0,7);p.ltieScheduleLastDate=t.ltieDate;
+  const priorDate=latestLtieAssignment(p,k);
+  const done=reconcileTodayFromHistory(p,t);
+  if(priorDate&&t.ltieDate&&!done){
+    const probe={...p,ltieIssueMonth:priorDate.slice(0,7),ltieScheduleLastDate:priorDate};
+    const expected=nextLtieDay(probe,u)?.date;
+    if(expected&&(t.ltieDate===priorDate||(t.ltieDate.slice(0,7)===priorDate.slice(0,7)&&t.ltieDate<priorDate&&t.ltieDate!==expected))){
+      t.ltieDate=expected;t.tasks.reading=false;t.tasks.ltieQuiz=false;
+      delete t.ltieQuizScore;delete t.ltieQuizTotal;delete t.ltieQuizWrong;
+      t.ltieScheduleRepair=1;
+    }
   }
-  reconcileTodayFromHistory(p,t);
-  p.daily[k]=t;saveProfile(u,p);return t
+  if(t.ltieDate){p.ltieIssueMonth=t.ltieDate.slice(0,7);p.ltieScheduleLastDate=t.ltieDate;reconcileTodayFromHistory(p,t);}
+  p.daily[k]=t;saveProfile(u,p);return t;
 }
 function taskDoneCount(t){return ['wordsSeen','quiz','ltieQuiz','wrongRedo','cool'].filter(x=>t.tasks[x]).length}
 function normalizeFavoriteWord(v){return String(v||'').trim().replace(/\s+/g,' ')}
@@ -2451,12 +2455,12 @@ if(/^familyLearning_v1_[^/]+\/daily\/[^/]+$/.test(path)&&c319obj(a)&&c319obj(b)&
  const valid=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x));
  if(valid(a.ltieDate)&&valid(b.ltieDate)){
   // Keep the entire alternative daily record; never transfer completion flags to a different lesson.
-  const score=x=>Number(!!x.tasks?.reading)+2*Number(!!x.tasks?.ltieQuiz);
+  const score=x=>4*Number(ltieDailyQuizEvidence(x))+2*Number(x.ltieScheduleRepair===1)+Number(!!x.tasks?.reading);
   return r4variants(a,b,'syncDailyVariants',x=>[score(x),x.ltieDate]);
  }
 }
 // Completion is monotonic only for the same assigned lesson (different lessons handled above).
-if(/^familyLearning_v1_[^/]+\/daily\/[^/]+$/.test(path)&&c319obj(a)&&c319obj(b)&&a.ltieDate&&a.ltieDate===b.ltieDate&&typeof a.tasks?.ltieQuiz==='boolean'&&typeof b.tasks?.ltieQuiz==='boolean'&&a.tasks.ltieQuiz!==b.tasks.ltieQuiz){const done=a.tasks.ltieQuiz?a:b;const normalize=x=>{const y={...x,tasks:{...x.tasks,ltieQuiz:true}};for(const k of ['ltieQuizTotal','ltieQuizScore','ltieQuizWrong']){if(done[k]!==undefined)y[k]=done[k];}return y;};return c319merge(normalize(a),normalize(b),base,path,conflicts);}
+if(/^familyLearning_v1_[^/]+\/daily\/[^/]+$/.test(path)&&c319obj(a)&&c319obj(b)&&a.ltieDate&&a.ltieDate===b.ltieDate&&typeof a.tasks?.ltieQuiz==='boolean'&&typeof b.tasks?.ltieQuiz==='boolean'&&a.tasks.ltieQuiz!==b.tasks.ltieQuiz){const done=a.tasks.ltieQuiz?a:b;if(!ltieDailyQuizEvidence(done)){const normalize=x=>({...x,tasks:{...x.tasks,ltieQuiz:false}});return c319merge(normalize(a),normalize(b),base,path,conflicts);}const normalize=x=>{const y={...x,tasks:{...x.tasks,ltieQuiz:true}};for(const k of ['ltieQuizTotal','ltieQuizScore','ltieQuizWrong']){if(done[k]!==undefined)y[k]=done[k];}return y;};return c319merge(normalize(a),normalize(b),base,path,conflicts);}
 if(/^familyLearning_v1_[^/]+\/daily\/[^/]+\/ltieDate$/.test(path)&&(!a||!b))return a||b;
 if(path.startsWith("familyLearning_v1_")){if(a==null)return b;if(b==null)return a;}if(c319eq(a,base))return b;if(c319eq(b,base))return a;if(a==null)return b;if(b==null)return a;if(Array.isArray(a)&&Array.isArray(b)){let m=new Map();for(const arr of [a,b]){let counts=new Map();for(const x of arr){let k=r4canonical(x);counts.set(k,(counts.get(k)||0)+1);if(!m.has(k)||m.get(k).n<counts.get(k))m.set(k,{x,n:counts.get(k)})}}return [...m.entries()].sort((a,b)=>a[0]<b[0]?-1:1).flatMap(([k,v])=>Array(v.n).fill(v.x))}if(c319obj(a)&&c319obj(b)){let out=Object.create(null);for(let k of new Set([...Object.keys(a),...Object.keys(b)])){if(['__proto__','constructor','prototype'].includes(k))continue;let v=c319merge(a[k],b[k],base?.[k],path+'/'+k,conflicts);if(v!==undefined)out[k]=v}return out}let f=path.split('/').pop();let profile=path.startsWith('familyLearning_v1_');let memory=profile&&path.includes('/memoryDB/');
 if(profile){
